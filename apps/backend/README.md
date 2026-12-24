@@ -81,6 +81,10 @@ SUPABASE_KEY=""
 
 # AI / Gemini API
 GEMINI_API_KEY=""
+# Opsional: beberapa API key cadangan dipisahkan koma untuk rotasi otomatis saat limit 429
+GEMINI_API_KEYS=""
+GEMINI_MODEL="gemini-3.5-flash-lite"
+GEMINI_FALLBACK_MODELS="gemini-flash-latest,gemini-2.5-flash"
 
 # MQTT Broker Configuration
 MQTT_BROKER_HOST=""
@@ -102,8 +106,27 @@ ACCESS_TOKEN_EXPIRE_MINUTES=1440
 | `POST` | `/api/v1/auth/login` | Login user & dapatkan token JWT | Public |
 | `POST` | `/api/v1/iot/room-status` | Melacak kehadiran dosen & kontrol otomatis alat IoT | Service/API |
 | `POST` | `/api/v1/iot/control-device` | Manual control perangkat kelas (AC, Proyektor, Lampu) | Admin |
-| `GET` | `/api/v1/archives/adaptive-content` | Mengambil materi adaptif berdasarkan status presensi siswa | JWT User |
+| `GET` | `/api/v1/archives/adaptive-content` | Mengambil materi adaptif berdasarkan status presensi siswa (dengan disk cache & fallback lokal) | JWT User |
+| `POST` | `/api/v1/archives/register` | Mendaftarkan arsip transkrip & ringkasan 3 segmen (opsional langsung pre-generate cache) | Service/Admin |
+| `POST` | `/api/v1/archives/adaptive-content/generate` | Pre-generate / refresh cache materi adaptif (Hadir & Absen) | Service/Admin |
+| `GET` | `/api/v1/archives/list` | Melihat daftar arsip lokal & status kesiapan cache materi adaptif | Service/Admin |
+| `DELETE` | `/api/v1/archives/adaptive-content/cache/{lecture_id}` | Menghapus cache materi adaptif sesi tertentu | Service/Admin |
 | `POST` | `/api/v1/chatbot/query` | Tanya jawab RAG Chatbot seputar materi transkrip kelas | JWT User |
+
+### Persiapan Demo / Pameran Kampus (Pre-Generate Cache Adaptive Content)
+
+Sebelum acara demo dimulai, jalankan perintah berikut dari `apps/backend` agar materi adaptif **Hadir** dan **Absen** seluruh sesi demo ter-cache di disk (**0 token** saat diakses pengunjung):
+
+```powershell
+# Cek daftar arsip dan status kesiapan cache
+python services/adaptive_content_agent.py --status
+
+# Pre-generate cache Hadir & Absen untuk seluruh arsip di storage/archives/
+python services/adaptive_content_agent.py --pregenerate-all
+
+# Atau impor langsung output JSON dari services/ai_pipeline/main_pipeline.py
+python services/adaptive_content_agent.py --from-pipeline-json ..\..\services\ai_pipeline\output_hasil_kelas.json --course-name "Pemrograman Web" --title "REST API"
+```
 
 ---
 
