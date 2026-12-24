@@ -1,9 +1,25 @@
+# Referensi
 /services/Referensi/
 
 # Dependencies
 node_modules/
 
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
 # Environment variables
 .env
 .env.*
 !.env.example
+
+# Dataset testing
+dataset/
+
+# Generated model files
+*.onnx
